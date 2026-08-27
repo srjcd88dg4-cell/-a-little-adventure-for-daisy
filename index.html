@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>A Little Adventure 💗</title>
+<style>
+:root{--pink:#ffd6e7;--pink2:#ffb7d2;--blue:#bfe9ff;--cream:#fffaf1;--ink:#493e4b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;color:var(--ink);background:var(--pink)}
+button{font:inherit}
+#app{position:relative;width:100%;height:100%;overflow:hidden;background:linear-gradient(#c9efff 0 55%,#fef5d9 55% 100%)}
+.screen{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:20}
+.screen.active{display:flex}
+.start-card{text-align:center;padding:28px;max-width:520px;width:92%;background:#ffffffd9;border:4px solid #fff;border-radius:30px;box-shadow:0 15px 50px #8b759533}
+.logo{font-size:clamp(36px,9vw,64px);margin:0 0 8px}
+.subtitle{font-size:18px;line-height:1.5;margin:0 auto 24px;max-width:360px}
+.primary{border:0;background:#ff8fbd;color:white;padding:14px 28px;border-radius:999px;font-weight:900;font-size:20px;box-shadow:0 7px 0 #d96799;cursor:pointer}
+.primary:active{transform:translateY(4px);box-shadow:0 3px 0 #d96799}
+.hint{font-size:13px;opacity:.72;margin-top:18px}
+#game{position:absolute;inset:0;display:none;touch-action:none}
+#game.active{display:block}
+.sky{position:absolute;inset:0;background:linear-gradient(#bdeaff 0 57%,#fff3cf 57% 100%)}
+.cloud{position:absolute;background:#fff;border-radius:50px;opacity:.82}
+.cloud:before,.cloud:after{content:"";position:absolute;background:#fff;border-radius:50%}
+.c1{width:130px;height:32px;left:7%;top:12%}.c1:before{width:55px;height:55px;left:22px;top:-27px}.c1:after{width:45px;height:45px;left:67px;top:-18px}
+.c2{width:105px;height:28px;right:7%;top:24%}.c2:before{width:45px;height:45px;left:17px;top:-23px}.c2:after{width:38px;height:38px;left:52px;top:-15px}
+#world{position:absolute;left:0;right:0;top:0;bottom:0;overflow:hidden}
+#road{position:absolute;left:50%;bottom:-10%;transform:translateX(-50%);width:min(760px,125vw);height:80%;background:#f5dcae;clip-path:polygon(35% 0,65% 0,100% 100%,0 100%);opacity:.9}
+.lane{position:absolute;bottom:4%;width:8%;height:5px;background:#fff6;transform:translateX(-50%);border-radius:10px}
+#player{position:absolute;bottom:15%;left:50%;width:78px;height:78px;transform:translateX(-50%);transition:left .13s ease;z-index:5}
+.cat{position:relative;width:64px;height:54px;margin:auto;background:#fff;border:3px solid #493e4b;border-radius:45% 45% 48% 48%;box-shadow:0 5px 0 #0001}
+.cat:before,.cat:after{content:"";position:absolute;top:-13px;width:22px;height:25px;background:#fff;border:3px solid #493e4b;z-index:-1}
+.cat:before{left:3px;transform:rotate(-28deg);border-radius:6px 18px 2px 18px}.cat:after{right:3px;transform:rotate(28deg);border-radius:18px 6px 18px 2px}
+.eye{position:absolute;width:6px;height:9px;background:#493e4b;border-radius:50%;top:22px}.eye.l{left:18px}.eye.r{right:18px}
+.mouth{position:absolute;width:8px;height:5px;border-bottom:2px solid #493e4b;border-radius:50%;left:28px;top:33px}
+.blush{position:absolute;width:11px;height:6px;background:#ff9fbd;border-radius:50%;top:32px}.blush.l{left:5px}.blush.r{right:5px}
+.scraf{position:absolute;bottom:2px;left:8px;width:48px;height:13px;background:#8fd5ff;border-radius:8px;transform:rotate(-4deg)}
+.leg{position:absolute;bottom:-8px;width:16px;height:12px;background:#fff;border:3px solid #493e4b;border-radius:50%}.leg.l{left:13px}.leg.r{right:13px}
+.hat{position:absolute;top:-21px;left:17px;width:32px;height:14px;background:#ff9bc2;border:3px solid #493e4b;border-radius:14px 14px 4px 4px}
+.item{position:absolute;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:27px;z-index:4;filter:drop-shadow(0 5px 4px #0002)}
+.heart{animation:pulse 1s infinite}.obstacle{font-size:30px}
+@keyframes pulse{50%{transform:scale(1.12)}}
+#hud{position:absolute;top:max(14px,env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:space-between;padding:12px 16px;z-index:10;font-weight:900}
+.pill{background:#ffffffd9;border:2px solid white;border-radius:999px;padding:8px 14px;box-shadow:0 5px 15px #0001}
+#touch{position:absolute;left:0;right:0;bottom:max(15px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:18px;z-index:11}
+.touch-btn{width:72px;height:58px;border:2px solid #fff;background:#ffffffb8;border-radius:20px;font-size:25px;box-shadow:0 5px 15px #0001}
+#message{position:absolute;inset:0;background:#ffecf6eF;display:none;align-items:center;justify-content:center;z-index:30;padding:20px}
+#message.active{display:flex}
+.letter{width:min(680px,94vw);max-height:90vh;overflow:auto;background:#fffdf8;border:4px solid #fff;border-radius:28px;padding:28px 24px;box-shadow:0 18px 70px #6d536633;text-align:left;position:relative}
+.ribbon{position:absolute;left:50%;top:-18px;transform:translateX(-50%);font-size:38px}
+.letter h2{text-align:center;margin:12px 0 20px;font-size:30px}
+.letter p{font-size:18px;line-height:1.7;white-space:pre-line}
+.final-heart{text-align:center;font-size:50px;margin:12px}
+#giftScreen{background:#fff0f7}
+.gift-wrap{text-align:center}
+.gift{font-size:100px;animation:bounce 1s infinite;cursor:pointer}
+@keyframes bounce{50%{transform:translateY(-10px)}}
+.small{opacity:.7}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:25}
+@media(min-width:700px){#touch{display:none}.hint.mobile{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="start" class="screen active">
+    <div class="start-card">
+      <div class="logo">🐱💗</div>
+      <h1>A Little Adventure</h1>
+      <p class="subtitle">Hey… I made a tiny little game for you.<br>There’s something waiting for you at the end.</p>
+      <button id="startBtn" class="primary">Start ✨</button>
+      <div class="hint mobile">Swipe left/right to move · tap to jump</div>
+    </div>
+  </div>
+
+  <div id="game">
+    <div class="sky"><div class="cloud c1"></div><div class="cloud c2"></div></div>
+    <div id="world"><div id="road"></div></div>
+    <div id="hud"><div class="pill">💗 <span id="score">0</span>/12</div><div class="pill">⏱️ <span id="timer">90</span>s</div></div>
+    <div id="player"><div class="cat"><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div><div class="blush l"></div><div class="blush r"></div><div class="scraf"></div><div class="leg l"></div><div class="leg r"></div><div class="hat"></div></div></div>
+    <div id="touch"><button class="touch-btn" id="left">←</button><button class="touch-btn" id="jump">↑</button><button class="touch-btn" id="right">→</button></div>
+  </div>
+
+  <div id="giftScreen" class="screen">
+    <div class="gift-wrap">
+      <div class="gift">🎁</div>
+      <h2>You found it! 💗</h2>
+      <p class="small">Tap the little gift.</p>
+    </div>
+  </div>
+
+  <div id="message">
+    <div class="letter">
+      <div class="ribbon">🎀</div>
+      <h2>hey</h2>
+      <p>i often didn’t act the way I should have, and messed up a lot.
+
+the biggest one was leaving you alone with the mess I caused and I am truly sorry for that.
+
+I won’t make the same mistake again, because you mean a lot to me and I want to grow with you, not apart from you.
+
+could you give me one last chance? please</p>
+      <div class="final-heart">❤️</div>
+    </div>
+  </div>
+  <div id="flash"></div>
+</div>
+<script>
+const game=document.getElementById('game'), start=document.getElementById('start'), giftScreen=document.getElementById('giftScreen'), message=document.getElementById('message');
+const world=document.getElementById('world'), player=document.getElementById('player'), scoreEl=document.getElementById('score'), timerEl=document.getElementById('timer'), flash=document.getElementById('flash');
+let lane=1, score=0, timeLeft=90, running=false, jumping=false, objects=[], last=0, spawnTimer=0, raf=0;
+
+function startGame(){
+  start.classList.remove('active'); giftScreen.classList.remove('active'); message.classList.remove('active');
+  game.classList.add('active'); score=0; timeLeft=90; lane=1; objects=[]; scoreEl.textContent=0; timerEl.textContent=90;
+  [...world.querySelectorAll('.item')].forEach(x=>x.remove()); running=true; last=performance.now(); spawnTimer=0; raf=requestAnimationFrame(loop);
+}
+function setLane(n){lane=Math.max(0,Math.min(2,n)); player.style.left=(25+lane*25)+'%';}
+function jump(){if(jumping||!running)return;jumping=true;player.style.transition='bottom .22s ease';player.style.bottom='32%';setTimeout(()=>{player.style.bottom='15%';setTimeout(()=>{jumping=false;},220)},220)}
+function spawn(){
+  const el=document.createElement('div'); const good=Math.random()<.58;
+  el.className='item '+(good?'heart':'obstacle'); el.textContent=good?'💗':(Math.random()<.5?'🪨':'📦');
+  const l=Math.floor(Math.random()*3); el.dataset.l=l; el.dataset.good=good; el.style.left=(25+l*25)+'%'; el.style.top='-60px'; world.appendChild(el); objects.push({el,y:-60,good,l});
+}
+function collide(o){
+  const py=player.getBoundingClientRect(), oy=o.el.getBoundingClientRect();
+  return !(py.right<oy.left||py.left>oy.right||py.bottom<oy.top||py.top>oy.bottom);
+}
+function finish(){
+  running=false; cancelAnimationFrame(raf);
+  game.classList.remove('active'); giftScreen.classList.add('active');
+}
+function loop(now){
+  if(!running)return; const dt=Math.min(40,now-last); last=now; spawnTimer+=dt;
+  timeLeft-=dt/1000; timerEl.textContent=Math.max(0,Math.ceil(timeLeft));
+  if(spawnTimer>650){spawn();spawnTimer=0}
+  objects.forEach(o=>{o.y += dt*0.42; o.el.style.top=o.y+'px';});
+  objects=objects.filter(o=>{
+    if(collide(o)){
+      if(o.good){score++;scoreEl.textContent=score; o.el.remove(); if(score>=12){finish();return false}}
+      else {score=Math.max(0,score-1);scoreEl.textContent=score;o.el.remove();return false}
+    }
+    if(o.y>innerHeight+80){o.el.remove();return false} return true;
+  });
+  if(timeLeft<=0){finish();return}
+  raf=requestAnimationFrame(loop);
+}
+document.getElementById('startBtn').onclick=startGame;
+document.getElementById('left').onclick=()=>setLane(lane-1);
+document.getElementById('right').onclick=()=>setLane(lane+1);
+document.getElementById('jump').onclick=jump;
+giftScreen.addEventListener('click',()=>{
+  giftScreen.classList.remove('active'); flash.style.opacity=1; setTimeout(()=>{flash.style.transition='opacity .7s';flash.style.opacity=0;message.classList.add('active')},80);
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')setLane(lane-1);
+ if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')setLane(lane+1);
+ if(e.key==='ArrowUp'||e.code==='Space')jump();
+});
+let sx=0,sy=0;
+game.addEventListener('touchstart',e=>{const t=e.changedTouches[0];sx=t.clientX;sy=t.clientY},{passive:true});
+game.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)){setLane(lane+(dx>0?1:-1))}else if(Math.abs(dy)>35&&dy<0)jump();},{passive:true});
+setLane(1);
+</script>
+</body>
+</html>
